@@ -7,4 +7,7 @@ In Backend :
     ~ Need to do Rate limiting and advance validation.
 
 In Frontend :
-     ~ Not yet started...
+     ~ pages and component created 
+
+Overall :
+     ~ intgration not started
