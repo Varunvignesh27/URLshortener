@@ -1,6 +1,7 @@
 package com.url.urlshortnerserver.service.Impl;
 
 import com.url.urlshortnerserver.entity.UrlMapping;
+import com.url.urlshortnerserver.exception.InvalidURLException;
 import com.url.urlshortnerserver.exception.UrlNotFoundException;
 import com.url.urlshortnerserver.repository.UrlMappingRepository;
 import com.url.urlshortnerserver.service.UrlLookup;
@@ -32,7 +33,11 @@ public class UrlMappingServiceImpl implements UrlMappingService {
         this.urlLookup = urlLookup;
     }
 
-    public String getShortUrl(String originalUrl){
+    public UrlMapping getShortUrl(String originalUrl){
+
+        if(originalUrl == null)
+            throw new InvalidURLException("Invalid URL ! : " + originalUrl);
+
         UrlMapping urlMapping = new UrlMapping();
 
         urlMapping.setOriginalUrl(normalizeUrl(originalUrl));
@@ -41,7 +46,7 @@ public class UrlMappingServiceImpl implements UrlMappingService {
         urlMapping.setExpiredAt(LocalDateTime.now().plusDays(expireDays));
 
         urlMapping = urlMappingRepository.save(urlMapping);
-        return urlMapping.getShortUrl();
+        return urlMapping;
     }
 
     private String normalizeUrl(String url){

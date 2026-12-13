@@ -4,7 +4,7 @@ In Backend :
     ~ Functions are added shorten with randomShortener,redirect ,expiration along 
       with scheduled cleanup ,Error Handling ,caching(spring cache ,caffeine).
 
-    ~ Need to do Rate limiting.
+    ~ Need to do Rate limiting and advance validation.
 
 In Frontend :
      ~ Not yet started...

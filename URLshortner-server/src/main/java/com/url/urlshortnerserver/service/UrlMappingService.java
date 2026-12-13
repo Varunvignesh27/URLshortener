@@ -1,6 +1,8 @@
 package com.url.urlshortnerserver.service;
 
+import com.url.urlshortnerserver.entity.UrlMapping;
+
 public interface UrlMappingService {
-    public String getShortUrl(String originalUrl);
+    public UrlMapping getShortUrl(String originalUrl);
     public String getOriginalUrl(String ShortUrl);
 }

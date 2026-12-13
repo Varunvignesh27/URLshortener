@@ -1,6 +1,7 @@
 package com.url.urlshortnerserver.controller;
 
 import com.url.urlshortnerserver.dto.ErrorDetails;
+import com.url.urlshortnerserver.exception.InvalidURLException;
 import com.url.urlshortnerserver.exception.UrlNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +25,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<?> handleUrlNotFoundException(Exception ex, WebRequest request){
         ErrorDetails error = new ErrorDetails(new Date(),request.getDescription(false),ex.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(error);
+    }
+
+    @ExceptionHandler(InvalidURLException.class)
+    public ResponseEntity<?> handleInvalidURLException(Exception ex, WebRequest request){
+        ErrorDetails error = new ErrorDetails(new Date(),request.getDescription(false),ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(error);
     }
 }

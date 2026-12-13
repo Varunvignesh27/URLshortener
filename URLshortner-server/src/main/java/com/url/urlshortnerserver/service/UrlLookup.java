@@ -23,7 +23,7 @@ public class UrlLookup {
 
         UrlMapping urlMapping = urlMappingRepository.findByShortUrl(Shorturl)
                 .filter(m -> m.getShortUrl().equals(Shorturl))
-                .orElseThrow(()->new UrlNotFoundException("404! Url Not Found! :" + Shorturl));
+                .orElseThrow(()->new UrlNotFoundException("Url Not Found! :" + Shorturl));
 
         return urlMapping.getOriginalUrl();
     }
