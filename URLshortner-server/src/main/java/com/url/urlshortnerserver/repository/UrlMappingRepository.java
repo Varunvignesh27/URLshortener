@@ -21,4 +21,8 @@ public interface UrlMappingRepository extends JpaRepository<UrlMapping,Long> {
     @Transactional
     @Query("DELETE FROM UrlMapping u WHERE u.expiredAt < :now")
     int deleteExpiredURLs(@Param("now") LocalDateTime now);
+
+    @Modifying
+    @Query("UPDATE UrlMapping u SET u.TotalClicks = u.TotalClicks+1 WHERE u.shortUrl = :shorturl")
+    int incrementClicks(@Param("shorturl") String shorturl);
 }

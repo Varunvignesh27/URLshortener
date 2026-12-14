@@ -10,9 +10,12 @@ import com.url.urlshortnerserver.shortner.RandomShortener;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.util.InvalidUrlException;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.LocalDateTime;
 
 @Slf4j
@@ -35,12 +38,11 @@ public class UrlMappingServiceImpl implements UrlMappingService {
 
     public UrlMapping getShortUrl(String originalUrl){
 
-        if(originalUrl == null)
-            throw new InvalidURLException("Invalid URL ! : " + originalUrl);
-
+        originalUrl = normalizeUrl(originalUrl);
+        validateUrl(originalUrl);
         UrlMapping urlMapping = new UrlMapping();
 
-        urlMapping.setOriginalUrl(normalizeUrl(originalUrl));
+        urlMapping.setOriginalUrl(originalUrl);
         urlMapping.setShortUrl(generateShortUrl());
         urlMapping.setCreatedAt(LocalDateTime.now());
         urlMapping.setExpiredAt(LocalDateTime.now().plusDays(expireDays));
@@ -56,6 +58,27 @@ public class UrlMappingServiceImpl implements UrlMappingService {
             url = "https://" + url;
         }
         return url;
+    }
+
+    private void validateUrl(String url){
+        if(url.length() > 2048)
+            throw new InvalidURLException("URL is too long");
+
+        try{
+            URI uri = new URI(url);
+            String scheme = uri.getScheme();
+            String host = uri.getHost();
+
+            if (scheme == null || !(scheme.equals("http") || scheme.equals("https"))) {
+                throw new InvalidUrlException("Only http and https links are allowed");
+            }
+            if (host == null || !host.contains(".")) {
+                throw new InvalidUrlException("Invalid URL : check if domain is correct ,site is online ");
+            }
+
+        }catch (URISyntaxException e){
+            throw new InvalidURLException("Invalid URL : " + url);
+        }
     }
 
     public String generateShortUrl(){
@@ -75,5 +98,14 @@ public class UrlMappingServiceImpl implements UrlMappingService {
 
     public String getOriginalUrl(String ShortUrl){
         return urlLookup.findOriginalurl(ShortUrl);
+    }
+
+    @Transactional
+    public void updateClicks(String Shorturl){
+        int cnt = urlMappingRepository.incrementClicks(Shorturl);
+
+        if(cnt == 0){
+            throw new UrlNotFoundException("Short URL Not found !");
+        }
     }
 }

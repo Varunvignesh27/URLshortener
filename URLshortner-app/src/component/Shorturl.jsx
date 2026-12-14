@@ -50,7 +50,7 @@ function Shorturl({ shortUrl = '', longUrl = '', expireDate = '' }) {
         type="button"
         onClick={() => navigate('/')}
       >
-        Back to Home
+        Shorten Another URL
       </button>
     </section>
   )

@@ -25,4 +25,6 @@ public class UrlMapping {
     private LocalDateTime createdAt;
     private LocalDateTime expiredAt;
 
+    private Long TotalClicks = (long) 0L;
+
 }

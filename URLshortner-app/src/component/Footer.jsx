@@ -8,6 +8,12 @@ function Footer() {
         </div>
         <div className="footer-details">
           <p>Fast, simple links for everyday sharing.</p>
+          <p className="footer-credit">
+            Designed and developed by{' '}
+            <a href="https://varunvignesh.me" target="_blank" rel="noreferrer">
+              varunvignesh.me
+            </a>
+          </p>
           <p className="footer-copyright">© 2026 ShortlyURL. All rights reserved.</p>
         </div>
       </div>

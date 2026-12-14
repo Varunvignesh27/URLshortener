@@ -198,9 +198,39 @@
   transform: translateY(-1px);
 }
 
+.shorten-form button:disabled {
+  cursor: wait;
+  opacity: 0.85;
+  transform: none;
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 9px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #fff;
+  border-radius: 50%;
+  vertical-align: -2px;
+  animation: spinner-rotate 700ms linear infinite;
+}
+
+@keyframes spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .shorten-description {
   margin: 20px 0 0;
   color: var(--muted);
+  font-size: 14px;
+}
+
+.shorten-error {
+  margin: 12px 0 0;
+  color: #b00020;
   font-size: 14px;
 }
 
@@ -331,12 +361,19 @@
 }
 
 .error-code {
-  margin: 0 0 8px;
+  margin: 0;
   color: #9d0208;
   font-size: clamp(52px, 12vw, 76px);
   font-weight: 750;
   letter-spacing: -3px;
   line-height: 1;
+}
+
+.error-status {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .error-card h2 {
@@ -350,6 +387,7 @@
   margin: 14px 0 24px;
   color: var(--muted);
   font-size: 15px;
+  overflow-wrap: anywhere;
 }
 
 .error-home-link {
@@ -399,6 +437,16 @@
 
 .footer-details {
   text-align: right;
+}
+
+.footer-credit a {
+  color: #fff;
+  text-decoration-color: rgba(255, 255, 255, 0.5);
+  text-underline-offset: 3px;
+}
+
+.footer-credit a:hover {
+  color: #ff777b;
 }
 
 .footer-copyright {

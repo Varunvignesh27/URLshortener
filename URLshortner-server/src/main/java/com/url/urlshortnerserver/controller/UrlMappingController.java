@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 
 @RestController
+@RequestMapping("/api")
 public class UrlMappingController {
 
     @Autowired
@@ -37,8 +38,16 @@ public class UrlMappingController {
     @GetMapping("{shorturl}")
     public ResponseEntity<Void> redirect(@PathVariable String shorturl){
         String originalurl = urlMappingService.getOriginalUrl(shorturl);
+        urlMappingService.updateClicks(shorturl);
         return ResponseEntity.status(HttpStatus.FOUND)
                 .location(URI.create(originalurl))
+                .build();
+    }
+
+    @GetMapping("/check/{shortUrl}")
+    public ResponseEntity<Void> checkUrl(@PathVariable String shortUrl){
+        urlMappingService.getOriginalUrl(shortUrl);
+        return ResponseEntity.status(HttpStatus.OK)
                 .build();
     }
 }
