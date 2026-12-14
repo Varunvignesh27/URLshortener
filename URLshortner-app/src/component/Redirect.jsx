@@ -1,6 +1,7 @@
-import axios from 'axios';
-import React, { useEffect } from 'react'
+import { isAxiosError } from 'axios'
+import { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router';
+import axios from '../api/axios'
 
 function Redirect() {
     
@@ -9,21 +10,50 @@ function Redirect() {
 
     useEffect(()=>{
         const backendUrl = import.meta.env.VITE_API_URL;
+        const controller = new AbortController()
+        let isActive = true
 
-        axios.get(`/check/${shortUrl}`)
-        .then(()=>{
-            window.location.replace(`${backendUrl}/${shortUrl}`);
-        }).catch((error)=>{
-            const status = error.response?.status || 500;
-            const message = error.response?.data?.message || 'URL not found or expired.';
+        const checkAndRedirect = () => {
+            axios.get(`/check/${shortUrl}`, { signal: controller.signal })
+                .then(() => {
+                    if (isActive) {
+                        window.location.replace(`${backendUrl}/${shortUrl}`);
+                    }
+                })
+                .catch((error) => {
+                    if (!isActive || controller.signal.aborted) return
 
-            navigate('/error',{
-                replace:true,
-                state : {status,message}
-            })
+                    const statusCode = isAxiosError(error)
+                        ? error.response?.status || 500
+                        : 500
+                    const message = isAxiosError(error)
+                        ? error.response?.data?.message || 'URL not found or expired.'
+                        : 'Unable to open this shortened URL.'
 
-        })
-    })
+                    navigate('/error', {
+                        replace: true,
+                        state: { statusCode, message },
+                    })
+                })
+        }
+
+        const handlePrerenderActivation = () => {
+            document.removeEventListener('prerenderingchange', handlePrerenderActivation)
+            checkAndRedirect()
+        }
+
+        if (document.prerendering) {
+            document.addEventListener('prerenderingchange', handlePrerenderActivation)
+        } else {
+            checkAndRedirect()
+        }
+
+        return () => {
+            isActive = false
+            controller.abort()
+            document.removeEventListener('prerenderingchange', handlePrerenderActivation)
+        }
+    }, [shortUrl, navigate])
 
 return null;
 }
