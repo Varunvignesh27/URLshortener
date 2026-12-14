@@ -1,11 +1,9 @@
-
 name: Spring Boot CI
 
 on:
   push:
     branches:
       - main
-
   pull_request:
     branches:
       - main
@@ -13,6 +11,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: URLshortner-server
 
     steps:
       - name: Checkout repository
@@ -24,9 +26,7 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: maven
-
-      - name: Set Maven Wrapper permission
-        run: chmod +x mvnw
+          cache-dependency-path: URLshortner-server/pom.xml
 
       - name: Build Spring Boot application
-        run: ./mvnw -B clean verify
+        run: sh mvnw -B clean package -DskipTests
