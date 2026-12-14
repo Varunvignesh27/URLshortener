@@ -17,7 +17,7 @@ function Redirect() {
             axios.get(`/check/${shortUrl}`, { signal: controller.signal })
                 .then(() => {
                     if (isActive) {
-                        window.location.replace(`${backendUrl}/${shortUrl}`);
+                        window.location.replace(`${backendUrl}/api/${shortUrl}`);
                     }
                 })
                 .catch((error) => {
