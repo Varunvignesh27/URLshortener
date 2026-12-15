@@ -61,10 +61,6 @@ public class RateLimitInterceptor implements HandlerInterceptor {
 
         String ip = clientIp(request);
 
-        System.out.println("RATELIMIT ip=" + ip
-                + " xff=" + request.getHeader("X-Forwarded-For")
-                + " method=" + request.getMethod() + " uri=" + request.getRequestURI()); // FOR TEST, remove later
-
         boolean isCreate = "POST".equals(request.getMethod());
 
         Bucket ipBucket;
