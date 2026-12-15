@@ -54,6 +54,10 @@ public class RateLimitInterceptor implements HandlerInterceptor {
                              HttpServletResponse response,
                              Object handler) {
 
+        System.out.println("RATELIMIT ip=" + request.getRemoteAddr()
+                + " xff=" + request.getHeader("X-Forwarded-For")
+                + " method=" + request.getMethod() + " uri=" + request.getRequestURI()); //For TEST
+
         // CORS preflight must not use up tokens
         if ("OPTIONS".equals(request.getMethod())) {
             return true;
