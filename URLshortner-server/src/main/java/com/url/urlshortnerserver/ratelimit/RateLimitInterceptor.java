@@ -54,16 +54,17 @@ public class RateLimitInterceptor implements HandlerInterceptor {
                              HttpServletResponse response,
                              Object handler) {
 
-        System.out.println("RATELIMIT ip=" + request.getRemoteAddr()
-                + " xff=" + request.getHeader("X-Forwarded-For")
-                + " method=" + request.getMethod() + " uri=" + request.getRequestURI()); //For TEST
-
         // CORS preflight must not use up tokens
         if ("OPTIONS".equals(request.getMethod())) {
             return true;
         }
 
-        String ip = request.getRemoteAddr();
+        String ip = clientIp(request);
+
+        System.out.println("RATELIMIT ip=" + ip
+                + " xff=" + request.getHeader("X-Forwarded-For")
+                + " method=" + request.getMethod() + " uri=" + request.getRequestURI()); // FOR TEST, remove later
+
         boolean isCreate = "POST".equals(request.getMethod());
 
         Bucket ipBucket;
@@ -80,6 +81,18 @@ public class RateLimitInterceptor implements HandlerInterceptor {
         check(ipBucket);
         check(globalBucket);
         return true;
+    }
+
+    // Real client IP behind Railway's proxy.
+    // Railway appends the client's address to the END of X-Forwarded-For,
+    // so we take the last value. A client can fake earlier values, not the last.
+    private String clientIp(HttpServletRequest request) {
+        String xff = request.getHeader("X-Forwarded-For");
+        if (xff != null && !xff.isBlank()) {
+            String[] parts = xff.split(",");
+            return parts[parts.length - 1].trim();
+        }
+        return request.getRemoteAddr();   // local runs have no header
     }
 
     private void check(Bucket bucket) {
