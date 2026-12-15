@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import Header from '../component/Header'
 import Footer from '../component/Footer'
 import '../App.css'
@@ -9,6 +9,7 @@ const statusTexts = {
   403: 'Forbidden',
   404: 'Not Found',
   408: 'Request Timeout',
+  410: 'Link Expired',
   429: 'Too Many Requests',
   500: 'Internal Server Error',
   502: 'Bad Gateway',
@@ -18,12 +19,19 @@ const statusTexts = {
 
 function Errorpage() {
   const { state } = useLocation()
-  const statusCode = state?.statusCode ? state.statusCode : 500
+  const [params] = useSearchParams()
+  const statusCode = state?.statusCode || Number(params.get('status')) || 500
   const statusText = statusTexts[statusCode] || 'Request Error'
   const message =
-    typeof state?.message === 'string' && state.message.trim()
-      ? state.message
-      : 'An unexpected error occurred. Please try again.'
+  typeof state?.message === 'string' && state.message.trim()
+    ? state.message
+    : statusCode === 429
+      ? 'Too many requests. Please wait a moment and try again.'
+      : statusCode === 410
+        ? 'This short URL has expired.'
+        : statusCode === 404
+          ? 'URL not found or expired.'
+          : 'An unexpected error occurred. Please try again.'
 
   return (
     <div className="home-page">
